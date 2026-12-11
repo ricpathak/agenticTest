@@ -1,0 +1,10 @@
+// Illustrative scripted pipeline; adjust agent label and credentials for your enterprise Jenkins.
+node('linux') {
+  checkout scm
+  stage('Verify Toolchain') { sh 'node --version && npm --version' }
+  stage('Build & Unit Tests') { sh 'npm test' }
+  stage('MVP1 Evaluation') { sh 'npm run eval:mvp1' }
+  stage('Archive Evidence') {
+    archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: false
+  }
+}

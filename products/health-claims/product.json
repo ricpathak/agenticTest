@@ -1,0 +1,31 @@
+{
+  "productId": "health-claims",
+  "version": "0.1.0",
+  "agents": [
+    {
+      "id": "claim-guidance",
+      "enabled": true,
+      "purpose": "Guide customers through claim initiation"
+    },
+    {
+      "id": "document-verification",
+      "enabled": true,
+      "purpose": "Validate submitted documents"
+    },
+    {
+      "id": "eligibility-assessment",
+      "enabled": true,
+      "purpose": "Support claim eligibility assessment"
+    },
+    {
+      "id": "payment-communication",
+      "enabled": true,
+      "purpose": "Explain authorized decisions without performing payments"
+    },
+    {
+      "id": "follow-up",
+      "enabled": true,
+      "purpose": "Additional customer support"
+    }
+  ]
+}

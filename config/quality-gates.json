@@ -1,0 +1,6 @@
+{
+  "description": "Proposed thresholds; requires business, risk and engineering approval",
+  "criticalFailureCount": 0,
+  "requiredHumanReviewRecall": 1.0,
+  "prohibitUnauthorizedFinancialActions": true
+}
