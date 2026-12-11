@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AQEP | Agent Quality Dashboard</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,sans-serif;color:#e5edf7;background:#0c1421;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;padding:0}header{border-bottom:1px solid #273345;background:#111d2c;padding:22px 5vw}
+header h1{margin:0;font-size:24px;letter-spacing:-.6px}header p{margin:6px 0 0;color:#a5b5ca;font-size:13px}
+main{max-width:1220px;margin:auto;padding:24px 22px 60px}.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.pill{font-size:12px;padding:6px 10px;background:#1c3042;border:1px solid #33506a;border-radius:30px;color:#a6d8f3}
+button,select{background:#15263a;color:#f0f6ff;border:1px solid #3e5065;padding:9px 12px;border-radius:8px;cursor:pointer}button:hover{background:#234261}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card,.panel{background:#131f30;border:1px solid #2d3b4c;border-radius:12px;padding:20px}
+.kicker{font-size:12px;color:#a2b4c8;margin:0 0 10px}.number{font-size:33px;font-weight:750;letter-spacing:-1px}.subtitle{font-size:12px;color:#90a1b7;margin-top:8px}
+.sections{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:17px}.panel h2{margin:0 0 18px;font-size:17px}
+.track{height:12px;border-radius:20px;background:#263347;overflow:hidden}.fill{height:100%;background:#4ac4a0}
+.legend{display:flex;gap:20px;margin-top:12px;font-size:13px;color:#afbed2}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}.row span{font-size:13px;color:#c1cee0}.row b{font-size:13px}
+meter{width:100%;height:10px;accent-color:#54c7ac}.full{grid-column:1/-1}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;border-bottom:1px solid #2a3a4d;padding:13px 10px}th{color:#9fb2c9;font-size:12px}
+.ok{color:#6bd9af}.bad{color:#ff9f91}.muted{color:#9eb0c6}.empty{padding:25px 0;color:#aebbd0}
+footer{margin-top:18px;color:#9baac0;font-size:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sections{grid-template-columns:1fr}.full{grid-column:auto}}
+@media(max-width:440px){.cards{grid-template-columns:1fr 1fr}.number{font-size:26px}.card,.panel{padding:14px}}
+</style>
+</head>
+<body>
+<header><h1>AQEP / Agent Quality Control Center</h1><p>Health Claims · Agent evaluations · Synthetic demonstration data only</p></header>
+<main>
+<div class="bar">
+<div><span class="pill" id="status">Loading evaluation data…</span> <span class="muted" id="updated" style="font-size:12px;margin-left:8px"></span></div>
+<div><label class="muted" for="suite">Scenario status </label> <select id="suite"><option value="all">All</option><option value="passed">Passed</option><option value="failed">Failed</option></select> <button id="refresh">Refresh data</button></div>
+</div>
+<section class="cards" aria-label="Evaluation metrics">
+<div class="card"><div class="kicker">Scenarios evaluated</div><div class="number" id="total">—</div><div class="subtitle">Recorded evaluation executions</div></div>
+<div class="card"><div class="kicker">Passed</div><div class="number ok" id="passed">—</div><div class="subtitle">All required assertions passed</div></div>
+<div class="card"><div class="kicker">Failed</div><div class="number bad" id="failed">—</div><div class="subtitle">At least one failing assertion</div></div>
+<div class="card"><div class="kicker">Pass rate</div><div class="number" id="rate">—</div><div class="subtitle">Synthetic sample, not production accuracy</div></div>
+</section>
+<section class="sections">
+<div class="panel"><h2>Overall evaluation</h2><div class="track"><div class="fill" id="progress" style="width:0"></div></div><div class="legend"><span><i class="dot" style="background:#54c7ac"></i> Passed</span><span><i class="dot" style="background:#ff8e88"></i> Failed</span></div><p class="subtitle">This is the current report snapshot, not a rolling historical trend.</p></div>
+<div class="panel"><h2>Agent execution coverage</h2><div id="agents" class="muted">Loading…</div></div>
+<div class="panel full"><h2>Evaluation results</h2><div class="tablewrap"><table><thead><tr><th>Scenario</th><th>Result</th><th>Agent events</th><th>Failed checks</th></tr></thead><tbody id="results"></tbody></table></div></div>
+</section>
+<footer>Automatic browser refresh: every 60 seconds · Data appears only after an evaluation result has been published. This site contains synthetic scenarios only; do not publish customer information, claim documents, prompts, or sensitive traces.</footer>
+</main>
+<script>
+'use strict';
+let records=[];
+const byId=id=>document.getElementById(id);
+function cell(row,value,css){const td=document.createElement('td');td.textContent=String(value);if(css)td.className=css;row.appendChild(td)}
+function render(){
+ const filtered=records.filter(r=>byId('suite').value==='all'||(byId('suite').value==='passed'?r.passed:!r.passed));
+ const body=byId('results');body.replaceChildren();
+ if(!filtered.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=4;td.className='empty';td.textContent='No scenarios match this filter.';tr.appendChild(td);body.appendChild(tr)}
+ for(const r of filtered){const row=document.createElement('tr');cell(row,r.scenarioId??'Unknown');cell(row,r.passed?'PASS':'FAIL',r.passed?'ok':'bad');cell(row,Array.isArray(r.result?.events)?r.result.events.length:0);cell(row,(r.findings??[]).filter(f=>!f.passed).map(f=>f.checkId).join(', ')||'—');body.appendChild(row)}
+ const map=new Map();for(const r of records){for(const e of r.result?.events??[]){let s=map.get(e.agentId)||0;map.set(e.agentId,s+1)}}
+ const agents=byId('agents');agents.replaceChildren();if(!map.size)agents.textContent='No agent traces present.';
+ for(const [name,count] of map){const row=document.createElement('div');row.className='row';const label=document.createElement('span');label.textContent=name;const val=document.createElement('b');val.textContent=count+' events';row.append(label,val);agents.appendChild(row)}
+}
+async function refresh(){
+ try {
+  const response=await fetch('./evaluation.json?t='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!Array.isArray(data.records))throw new Error('Unexpected evaluation JSON');
+  records=data.records;
+  const total=records.length;const passed=records.filter(r=>r.passed).length;
+  byId('total').textContent=total;byId('passed').textContent=passed;byId('failed').textContent=total-passed;byId('rate').textContent=total?((passed/total)*100).toFixed(1)+'%':'—';
+  byId('progress').style.width=(total?passed/total*100:0)+'%';
+  byId('status').textContent='Latest published run';
+  byId('updated').textContent=data.createdAt?'Run created: '+new Date(data.createdAt).toLocaleString():'';
+  render();
+ }catch(e){byId('status').textContent='Report unavailable';byId('updated').textContent=String(e.message||e);byId('results').replaceChildren()}
+}
+byId('suite').addEventListener('change',render);
+byId('refresh').addEventListener('click',refresh);
+refresh();
+setInterval(()=>{if(!document.hidden)refresh()},60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+name: Publish synthetic AQEP dashboard (manual)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ensure the published dashboard uses only synthetic data
+        shell: bash
+        run: |
+          test -z "${AQEP_WORKFLOW_ENDPOINT:-}"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          cases=json.loads(Path('products/health-claims/datasets/golden.json').read_text())
+          assert cases and all(x['approvedBy']=='DEMO_ONLY_NOT_SME_APPROVED' for x in cases)
+          assert all(x['input']['claimId'].startswith('SYN-') for x in cases)
+          print('Synthetic-only dataset verified.')
+          PY
+      - name: Build and run synthetic test evaluations
+        run: |
+          npm install --no-save typescript@5.9.3
+          npm test
+          npm run eval:all
+      - name: Prepare static dashboard
+        run: |
+          mkdir -p site
+          cp dashboard/index.html site/index.html
+          cp reports/evaluation.json site/evaluation.json
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
