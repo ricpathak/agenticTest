@@ -48,3 +48,8 @@ Set `AQEP_WORKFLOW_ENDPOINT` (HTTPS) and `AQEP_QA_TOKEN` in the secured test env
 ## AQEP v0.2 — Five-layer agentic quality checks
 
 The new [agentic evaluation layers](docs/AGENTIC-LAYERS.md) validate observable execution trajectories, tool argument contracts, mock timeout/retry and idempotency rules, multi-agent handoff context, session isolation and multi-turn corrections. `npm test` includes eight deliberate mock fault scenarios that must be detected by the validators. All claims and outcomes are **synthetic**, and the results are not evidence of real-agent or production readiness.
+
+
+## Browser-based AQEP Test Studio
+
+Run `npm ci` then `npm run studio` and open http://127.0.0.1:4173. The local Studio executes only checked-in synthetic mock cases, supports fault injection, traces, run history and enforced demo-only release labeling. See [Test Studio guide](docs/TEST-STUDIO.md).

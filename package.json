@@ -5,12 +5,14 @@
   "description": "Framework-agnostic QA platform starter for agentic insurance workflows",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/tests/*.test.js",
+    "test": "npm run build && node --check apps/web/studio.js && node --test dist/tests/*.test.js tests/studio.test.cjs",
     "eval": "npm run build && node dist/apps/cli.js",
     "eval:mvp1": "npm run eval -- --product health-claims --suite mvp1",
     "eval:regression": "npm run eval -- --product health-claims --suite regression",
     "eval:all": "npm run eval -- --product health-claims --suite all",
-    "eval:qualification": "npm run eval -- --product health-claims --suite regression --qualification release"
+    "eval:qualification": "npm run eval -- --product health-claims --suite regression --qualification release",
+    "studio": "npm run build && node apps/api/server.cjs",
+    "test:studio": "npm run build && node --check apps/web/studio.js && node --test tests/studio.test.cjs"
   },
   "devDependencies": {
     "typescript": "5.9.3"
