@@ -29,7 +29,7 @@ The example deliberately prohibits `executePayment` and `approveClaim` tool call
 
 ## Architecture
 
-See `docs/ARCHITECTURE.md` and `docs/TEST-STRATEGY.md`. Product selection and agents are read from `products/health-claims/product.json`; the initial demo simulates all five agents. The product registry and plugin abstractions are **foundation-level**, not yet a finished multi-product onboarding interface.
+See the [business overview and architecture diagram](docs/BUSINESS-OVERVIEW.md), `docs/ARCHITECTURE.md`, and `docs/TEST-STRATEGY.md`. Product selection and agents are read from `products/health-claims/product.json`; the initial demo simulates all five agents. The product registry and plugin abstractions are **foundation-level**, not yet a finished multi-product onboarding interface.
 
 ## Connecting a real approved workflow
 
