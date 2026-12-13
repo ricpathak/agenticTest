@@ -43,3 +43,8 @@ Set `AQEP_WORKFLOW_ENDPOINT` (HTTPS) and `AQEP_QA_TOKEN` in the secured test env
 4. Split common platform evaluators from domain evaluators through a versioned product plugin API.
 5. Build permission-bound dashboard and Jenkins quality gate reports.
 6. Add adversarial, privacy, integration and performance test packs.
+
+
+## AQEP v0.2 — Five-layer agentic quality checks
+
+The new [agentic evaluation layers](docs/AGENTIC-LAYERS.md) validate observable execution trajectories, tool argument contracts, mock timeout/retry and idempotency rules, multi-agent handoff context, session isolation and multi-turn corrections. `npm test` includes eight deliberate mock fault scenarios that must be detected by the validators. All claims and outcomes are **synthetic**, and the results are not evidence of real-agent or production readiness.

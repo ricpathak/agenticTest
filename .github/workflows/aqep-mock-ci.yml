@@ -1,0 +1,32 @@
+name: AQEP Mock Regression
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install TypeScript compiler for standalone scaffold
+        run: npm install --no-save typescript@5.9.3
+      - name: Run unit and fault-injection mock tests
+        run: npm test
+      - name: Evaluate MVP1 synthetic claims
+        run: npm run eval:mvp1
+      - name: Evaluate regression synthetic claims
+        run: npm run eval:regression
+      - name: Archive synthetic-only evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aqep-synthetic-mock-report
+          path: reports/
+          if-no-files-found: ignore
