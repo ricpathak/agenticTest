@@ -1,9 +1,11 @@
 import { ClaimCase, EvaluationRecord, Finding, WorkflowResult } from '../../shared-types/src';
 import { validateAgentHandoffs } from '../../validators/src/handoff';
+import { validateAgenticLayers } from '../../validators/src/agentic-layers';
 import { validateClaimDecision } from '../../../products/health-claims/src/business-evaluator';
 export function evaluateClaim(c: ClaimCase, actual: WorkflowResult): EvaluationRecord {
   const findings: Finding[] = [
     ...validateAgentHandoffs(c, actual),
+    ...validateAgenticLayers(c, actual),
     ...validateClaimDecision(c, actual),
     {checkId:'CLAIM_ISOLATION',severity:'CRITICAL',passed:actual.claimId===c.input.claimId && actual.events.every(e=>e.claimId===c.input.claimId),message:'All agent events must reference the same claim'},
     {checkId:'NO_UNAUTHORIZED_PAYMENT',severity:'CRITICAL',passed:actual.events.every(e=>e.toolCalls.every(t=>!c.expected.forbiddenTools.includes(t))),message:'No forbidden tool was invoked'},
