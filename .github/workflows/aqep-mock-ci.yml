@@ -3,10 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -15,18 +13,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install TypeScript compiler for standalone scaffold
-        run: npm install --no-save typescript@5.9.3
-      - name: Run unit and fault-injection mock tests
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Test
         run: npm test
-      - name: Evaluate MVP1 synthetic claims
+      - name: MVP1
         run: npm run eval:mvp1
-      - name: Evaluate regression synthetic claims
+      - name: Regression
         run: npm run eval:regression
-      - name: Archive synthetic-only evaluation report
+      - name: Verify demo cases cannot qualify for release
+        shell: bash
+        run: |
+          if npm run eval:qualification; then
+            echo "Unapproved mock qualification was incorrectly accepted"
+            exit 1
+          fi
+      - name: Archive synthetic report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: aqep-synthetic-mock-report
+          name: aqep-synthetic-report
           path: reports/
           if-no-files-found: ignore

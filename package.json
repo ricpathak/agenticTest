@@ -1,6 +1,6 @@
 {
   "name": "agentic-quality-platform",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Framework-agnostic QA platform starter for agentic insurance workflows",
   "scripts": {
@@ -9,7 +9,11 @@
     "eval": "npm run build && node dist/apps/cli.js",
     "eval:mvp1": "npm run eval -- --product health-claims --suite mvp1",
     "eval:regression": "npm run eval -- --product health-claims --suite regression",
-    "eval:all": "npm run eval -- --product health-claims --suite all"
+    "eval:all": "npm run eval -- --product health-claims --suite all",
+    "eval:qualification": "npm run eval -- --product health-claims --suite regression --qualification release"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
   },
   "engines": {
     "node": ">=20"
